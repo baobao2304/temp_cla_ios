@@ -1,65 +1,65 @@
-# [Your Project Name] - iOS Clean Architecture
+# ⏱ Todo & Stopwatch - iOS Clean Architecture (Full Version)
 
 [![Swift Version][swift-image]][swift-url]
 [![Platform][platform-image]][platform-url]
-[![License][license-image]][license-url]
+[![UI Framework][ui-image]][ui-url]
 
-## 📖 Introduction
+## 📖 Project Overview
 
-[Your Project Name] is an iOS application built utilizing Uncle Bob's **Clean Architecture** principles, combined with the **MVVM (Model-View-ViewModel)** [or VIPER/MVI] design pattern. The primary goal of this architecture is to achieve a strict separation of concerns, making the codebase highly readable, maintainable, scalable, and highly testable.
+This is a modern task management and stopwatch application built with **SwiftUI**. The primary goal of this project is to demonstrate a scalable, testable, and maintainable architecture using **Clean Architecture** and **MVVM**. It avoids third-party libraries to showcase the power of native Apple frameworks like **Combine** and **Swift Concurrency**.
 
-## 🏗 Architecture Overview
+## ✨ Key Features
 
-The project is divided into 3 main layers, strictly adhering to the "Dependency Rule" (outer layers can only depend on inner layers, never the other way around):
+- **Dynamic Task Creation:** Add tasks with specific titles and durations.
+- **Real-time Stopwatch:** A precision timer built with `Combine` that tracks time elapsed with Start/Stop/Reset functionality.
+- **State-of-the-Art Navigation:** Implements the `NavigationStack` API (iOS 16+) with centralized Router logic to decouple Views from navigation.
+- **Pure Dependency Injection:** A manual `AppDIContainer` manages the lifecycle of all services, repositories, and ViewModels.
 
-1. **Domain Layer (The Core)**
-   - Contains the core business logic.
-   - Includes: `Entities` (Core Models), `Use Cases` (Interactors), and `Repository Interfaces`.
-   - **Characteristics:** Completely isolated and independent of any third-party frameworks (including UIKit or SwiftUI).
+## 🛠 Tech Stack & Frameworks
 
-2. **Data Layer**
-   - Responsible for managing and providing data to the application.
-   - Includes: `Repository Implementations` (Implementing Domain interfaces), `Data Sources` (Remote APIs, Local Databases), and `DTOs` (Data Transfer Objects).
-   - **Characteristics:** Depends on the Domain layer.
+### **Frontend (UI/UX)**
+- **SwiftUI:** Apple's modern declarative framework for building high-performance user interfaces.
+- **Pure App Lifecycle:** Utilizing the modern `@main` app structure (no AppDelegate/SceneDelegate).
+- **SF Symbols:** Integrated Apple's system icons for a consistent and native iOS experience.
 
-3. **Presentation Layer (UI)**
-   - Responsible for rendering data and handling user interactions.
-   - Includes: `Views` (SwiftUI/UIKit), `ViewModels`, and `Coordinators/Routers` (Navigation).
-   - **Characteristics:** Depends on the Domain layer (via Use Cases).
+### **Architecture & Patterns**
+- **Clean Architecture:** Strict separation of concerns across **Domain**, **Data**, and **Presentation** layers.
+- **MVVM (Model-View-ViewModel):** Efficiently decouples UI from business logic using state-driven updates.
+- **Manual Dependency Injection:** A centralized `AppDIContainer` acts as a factory for all modules, facilitating easier testing and maintenance.
+- **Data-Driven Navigation:** Leverages `NavigationStack` (iOS 16+) for a robust, decoupled routing system.
 
-## 🛠 Tech Stack
+### **Reactive & Asynchronous Programming**
+- **Combine:** Utilized for reactive data binding and precision timer logic using `Timer.publish`.
+- **Swift Concurrency (Async/Await):** Modern asynchronous programming to handle repository operations smoothly without "callback hell".
 
-* **Language:** Swift 5.x
-* **UI Framework:** [SwiftUI / UIKit]
-* **UI Architecture:** MVVM + Coordinator
-* **Concurrency:** [Async/Await / Combine / RxSwift]
-* **Networking:** [URLSession / Alamofire]
-* **Local Storage:** [CoreData / Realm / UserDefaults]
-* **Dependency Injection:** [Swinject / Factory / Manual]
-* **Package Manager:** [Swift Package Manager (SPM) / CocoaPods]
+### **Data Management**
+- **In-Memory Storage:** Current implementation for temporary data persistence, designed to be easily swappable with CoreData or SwiftData.
+- **Protocol-Oriented Programming:** Uses interfaces to define strict contracts between layers, ensuring the system is highly modular.
 
-## 📂 Folder Structure
+## 🏗 Architectural Layers
+
+Following Uncle Bob's Clean Architecture, the project is decoupled into:
+
+1. **Domain Layer:** Entities (`TodoItem`), Use Cases (`AddTodoUseCase`), and Repository Interfaces.
+2. **Data Layer:** Implementations of repositories (`DefaultTodoRepository`) and data mapping.
+3. **Presentation Layer:** SwiftUI Views and ViewModels powered by `@StateObject` and `@Published`.
+
+## 📂 Project Structure
 
 ```text
-├── [Your Project Name]
-│   ├── Application/          # App Delegate, Scene Delegate, DI Container
-│   ├── Presentation/         # UI Layer
-│   │   ├── Common/           # Reusable UI Components
-│   │   ├── Modules/          # Grouped by features (Login, Home...)
-│   │   │   └── Home/
-│   │   │       ├── View/
-│   │   │       ├── ViewModel/
-│   │   │       └── Coordinator/
-│   ├── Domain/               # Core Business Logic
-│   │   ├── Entities/         # Domain Models
-│   │   ├── UseCases/         # Business Logic Execution
-│   │   └── Interfaces/       # Repository Protocols
-│   ├── Data/                 # Data Layer
-│   │   ├── Repositories/     # Repository Implementations
-│   │   ├── Network/          # API Services, Endpoints
-│   │   ├── Local/            # Database (CoreData, Realm)
-│   │   └── Mapping/          # Mapping DTOs to Domain Entities
-│   ├── Resources/            # Assets, Fonts, Localizable.strings
-│   └── Utilities/            # Extensions, Helpers
-├── [Your Project Name]Tests/         # Unit Tests (Domain, Data, ViewModels)
-└── [Your Project Name]UITests/       # UI Tests
+temp_cla_ios/
+├── Application/
+│   ├── temp_cla_iosApp.swift     # App Entry Point
+│   └── DIContainer/
+│       └── AppDIContainer.swift  # Dependency Injection & Factory
+├── Presentation/
+│   ├── Modules/
+│   │   ├── Home/                 # Root Menu & Navigation Route
+│   │   ├── AddTodo/              # Task Entry Module
+│   │   └── TodoTimer/            # Stopwatch/Timer Module
+├── Domain/
+│   ├── Entities/                 # Business Models
+│   ├── UseCases/                 # Business Logic
+│   └── Interfaces/               # Repository Protocols
+└── Data/
+    └── Repositories/             # Data Source Implementations
