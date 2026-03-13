@@ -2,72 +2,44 @@ import SwiftUI
 
 public struct HomeView: View {
     
-    // Lắng nghe các thay đổi từ ViewModel
-    @StateObject private var viewModel: HomeViewModel
+    // Hàm xưởng (Factory) để tạo màn hình đích. 
+    // HomeView không cần biết màn hình đích được khởi tạo với ViewModel hay Repository nào!
+    let destinationFactory: (HomeRoute) -> AnyView
     
-    // Inject ViewModel từ bên ngoài vào
-    public init(viewModel: HomeViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+    public init(destinationFactory: @escaping (HomeRoute) -> AnyView) {
+        self.destinationFactory = destinationFactory
     }
     
     public var body: some View {
-        NavigationView {
-            ZStack {
-                // 1. Trạng thái Loading
-                if viewModel.isLoading && viewModel.users.isEmpty {
-                    ProgressView("Đang tải dữ liệu...")
-                } 
-                // 2. Trạng thái Lỗi
-                else if let errorMessage = viewModel.errorMessage {
-                    VStack {
-                        Text("Có lỗi xảy ra 😢")
-                            .font(.headline)
-                        Text(errorMessage)
-                            .foregroundColor(.red)
-                            .multilineTextAlignment(.center)
-                            .padding()
+        // Sử dụng NavigationStack (chuẩn mới từ iOS 16)
+        NavigationStack {
+            List {
+                // Option 1: Điều hướng sang Todo App
+                NavigationLink(value: HomeRoute.todoApp) {
+                    HStack(spacing: 16) {
+                        Image(systemName: "checklist")
+                            .font(.title2)
+                            .foregroundColor(.blue)
+                            .frame(width: 30)
                         
-                        Button("Thử lại") {
-                            viewModel.loadUsers()
-                        }
-                        .buttonStyle(.borderedProminent)
-                    }
-                } 
-                // 3. Trạng thái Hiển thị dữ liệu thành công
-                else {
-                    List(viewModel.users) { user in
-                        HStack {
-                            // Giả lập hiển thị Avatar
-                            AsyncImage(url: user.avatarURL) { image in
-                                image.resizable().scaledToFill()
-                            } placeholder: {
-                                Circle().fill(Color.gray.opacity(0.3))
-                            }
-                            .frame(width: 50, height: 50)
-                            .clipShape(Circle())
-                            
-                            // Hiển thị thông tin user
-                            VStack(alignment: .leading) {
-                                Text(user.name)
-                                    .font(.headline)
-                                Text(user.email)
-                                    .font(.subheadline)
-                                    .foregroundColor(.secondary)
-                            }
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Todo & Pomodoro")
+                                .font(.headline)
+                            Text("Manage work and count time")
+                                .font(.subheadline)
+                                .foregroundColor(.secondary)
                         }
                     }
-                    // Kéo để làm mới (Pull to refresh)
-                    .refreshable {
-                        viewModel.loadUsers()
-                    }
+                    .padding(.vertical, 8)
                 }
+                
+                // Option 2 (Ví dụ): Bạn có thể thêm các NavigationLink khác ở đây sau này
             }
-            .navigationTitle("Người dùng")
-            // Tự động load dữ liệu khi màn hình vừa hiện lên
-            .onAppear {
-                if viewModel.users.isEmpty {
-                    viewModel.loadUsers()
-                }
+            .navigationTitle("Home")
+            // Đây là nơi bắt sự kiện khi NavigationLink được bấm vào
+            .navigationDestination(for: HomeRoute.self) { route in
+                // Gọi hàm factory để trả về màn hình tương ứng
+                destinationFactory(route)
             }
         }
     }
